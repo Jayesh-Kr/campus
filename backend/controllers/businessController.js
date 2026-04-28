@@ -25,6 +25,15 @@ const getBusinessById = async (req, res) => {
   }
 };
 
+const getOwnerBusiness = async (req, res) => {
+  try {
+    const business = await Business.findOne({ claimedBy: req.user.id });
+    return res.status(200).json({ business: business || null });
+  } catch (error) {
+    return res.status(500).json({ message: 'Failed to fetch business profile' });
+  }
+};
+
 const getTopRated = async (req, res) => {
   try {
     const businesses = await Business.find()
@@ -149,6 +158,7 @@ const updateBusinessInfo = async (req, res) => {
 module.exports = {
   getAllBusinesses,
   getBusinessById,
+  getOwnerBusiness,
   getTopRated,
   createBusiness,
   updateBusinessInfo

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import api from '../api/axios.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import StarRating from '../components/StarRating.jsx';
+import { getBusinessStatus } from '../utils/businessStatus.js';
 
 const emptyForm = {
   name: '',
@@ -21,40 +22,66 @@ const textToItems = (value) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
+const buildFormData = (business) => ({
+  name: business?.name || '',
+  category: business?.category || 'Food',
+  location: business?.location || '',
+  phoneNumber: business?.phoneNumber || business?.contactInfo || '',
+  openingTime: business?.openingTime || '',
+  closingTime: business?.closingTime || '',
+  items: itemsToText(business?.items),
+  description: business?.description || ''
+});
+
+const formatDate = (dateValue) =>
+  new Date(dateValue).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+
 const OwnerDashboardPage = () => {
-  const { user } = useAuth();
   const [business, setBusiness] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [reviewFilter, setReviewFilter] = useState('All');
   const [formData, setFormData] = useState(emptyForm);
   const [loading, setLoading] = useState(true);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+
+  const fetchReviews = async (businessId) => {
+    setReviewsLoading(true);
+
+    try {
+      const response = await api.get(`/reviews/${businessId}`);
+      setReviews(response.data);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to load reviews');
+    } finally {
+      setReviewsLoading(false);
+    }
+  };
 
   const fetchBusinessProfile = async () => {
     setLoading(true);
     setError('');
 
     try {
-      const response = await api.get('/businesses');
-      const ownedBusiness = response.data.find(
-        (item) => String(item.claimedBy || '') === String(user?.id || '')
-      );
+      const response = await api.get('/businesses/owner/me');
+      const ownedBusiness = response.data.business;
 
-      setBusiness(ownedBusiness || null);
-      setFormData(
-        ownedBusiness
-          ? {
-              name: ownedBusiness.name || '',
-              category: ownedBusiness.category || 'Food',
-              location: ownedBusiness.location || '',
-              phoneNumber: ownedBusiness.phoneNumber || ownedBusiness.contactInfo || '',
-              openingTime: ownedBusiness.openingTime || '',
-              closingTime: ownedBusiness.closingTime || '',
-              items: itemsToText(ownedBusiness.items),
-              description: ownedBusiness.description || ''
-            }
-          : emptyForm
-      );
+      setBusiness(ownedBusiness);
+      setFormData(ownedBusiness ? buildFormData(ownedBusiness) : emptyForm);
+
+      if (ownedBusiness) {
+        await fetchReviews(ownedBusiness._id);
+      } else {
+        setReviews([]);
+        setActiveTab('edit');
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to load business profile');
     } finally {
@@ -64,7 +91,29 @@ const OwnerDashboardPage = () => {
 
   useEffect(() => {
     fetchBusinessProfile();
-  }, [user]);
+  }, []);
+
+  const status = business ? getBusinessStatus(business) : null;
+
+  const ratingDistribution = useMemo(() => {
+    return [5, 4, 3, 2, 1].map((rating) => {
+      const count = reviews.filter((review) => Number(review.rating) === rating).length;
+      const percentage = reviews.length ? Math.round((count / reviews.length) * 100) : 0;
+
+      return { rating, count, percentage };
+    });
+  }, [reviews]);
+
+  const filteredReviews = useMemo(() => {
+    if (reviewFilter === 'All') {
+      return reviews;
+    }
+
+    return reviews.filter((review) => Number(review.rating) === Number(reviewFilter));
+  }, [reviews, reviewFilter]);
+
+  const latestReviewDate = reviews[0]?.createdAt ? formatDate(reviews[0].createdAt) : 'No reviews yet';
+  const listedItems = textToItems(formData.items);
 
   const handleChange = (event) => {
     setFormData((current) => ({
@@ -82,7 +131,7 @@ const OwnerDashboardPage = () => {
     const payload = {
       ...formData,
       contactInfo: formData.phoneNumber,
-      items: textToItems(formData.items)
+      items: listedItems
     };
 
     try {
@@ -95,6 +144,7 @@ const OwnerDashboardPage = () => {
       }
 
       await fetchBusinessProfile();
+      setActiveTab('overview');
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to save business profile');
     } finally {
@@ -102,11 +152,24 @@ const OwnerDashboardPage = () => {
     }
   };
 
+  const tabs = business ? ['overview', 'reviews', 'edit'] : ['edit'];
+
   return (
-    <section className="mx-auto max-w-4xl px-4 py-10">
-      <div>
-        <h1 className="text-3xl font-bold text-slate-950">Owner Dashboard</h1>
-        <p className="mt-2 text-slate-600">Create and manage your business profile.</p>
+    <section className="mx-auto max-w-6xl px-4 py-10">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-950">Owner Dashboard</h1>
+          <p className="mt-2 text-slate-600">Manage your own business profile and review insights.</p>
+        </div>
+        {business && (
+          <button
+            type="button"
+            onClick={() => setActiveTab('edit')}
+            className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+          >
+            Edit Business Details
+          </button>
+        )}
       </div>
 
       {loading && <p className="mt-8 text-slate-600">Loading dashboard...</p>}
@@ -114,111 +177,289 @@ const OwnerDashboardPage = () => {
       {message && <p className="mt-8 rounded-md bg-emerald-50 p-4 text-sm text-emerald-700">{message}</p>}
 
       {!loading && (
-        <form onSubmit={handleSubmit} className="mt-8 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-bold text-slate-950">
-            {business ? 'Update Business Profile' : 'Create Business Profile'}
-          </h2>
-
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Business Name</span>
-              <input
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-                required
-              />
-            </label>
-
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Category</span>
-              <select
-                name="category"
-                value={formData.category}
-                onChange={handleChange}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+        <>
+          <div className="mt-8 flex flex-wrap gap-2">
+            {tabs.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={`rounded-md border px-4 py-2 text-sm font-semibold capitalize transition ${
+                  activeTab === tab
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700'
+                }`}
               >
-                <option value="Food">Food</option>
-                <option value="Stationery">Stationery</option>
-                <option value="PG Accommodation">PG Accommodation</option>
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Location</span>
-              <input
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-                required
-              />
-            </label>
-
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Phone Number</span>
-              <input
-                name="phoneNumber"
-                value={formData.phoneNumber}
-                onChange={handleChange}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-              />
-            </label>
-
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Opening Time</span>
-              <input
-                type="time"
-                name="openingTime"
-                value={formData.openingTime}
-                onChange={handleChange}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-              />
-            </label>
-
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Closing Time</span>
-              <input
-                type="time"
-                name="closingTime"
-                value={formData.closingTime}
-                onChange={handleChange}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-              />
-            </label>
+                {tab}
+              </button>
+            ))}
           </div>
 
-          <label className="mt-4 block">
-            <span className="text-sm font-medium text-slate-700">Items</span>
-            <input
-              name="items"
-              value={formData.items}
-              onChange={handleChange}
-              placeholder="Tea, Notebooks, Shared Room"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-            />
-          </label>
+          {activeTab === 'overview' && business && (
+            <div className="mt-6 space-y-6">
+              <div className="grid gap-4 md:grid-cols-4">
+                <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-sm font-medium text-slate-500">Average Rating</p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <span className="text-3xl font-bold text-slate-950">
+                      {Number(business.averageRating || 0).toFixed(1)}
+                    </span>
+                    <StarRating rating={business.averageRating} />
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-sm font-medium text-slate-500">Total Reviews</p>
+                  <p className="mt-3 text-3xl font-bold text-slate-950">{reviews.length}</p>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-sm font-medium text-slate-500">Shop Status</p>
+                  <p className={`mt-3 text-3xl font-bold ${status?.isOpen ? 'text-emerald-700' : 'text-rose-700'}`}>
+                    {status?.label}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-500">{status?.hoursText}</p>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-sm font-medium text-slate-500">Latest Review</p>
+                  <p className="mt-3 text-lg font-bold text-slate-950">{latestReviewDate}</p>
+                </div>
+              </div>
 
-          <label className="mt-4 block">
-            <span className="text-sm font-medium text-slate-700">Description</span>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              rows="5"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-            />
-          </label>
+              <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+                <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-xl font-bold text-slate-950">Rating Breakdown</h2>
+                    {reviewsLoading && <span className="text-sm text-slate-500">Refreshing...</span>}
+                  </div>
+                  <div className="mt-6 space-y-4">
+                    {ratingDistribution.map((row) => (
+                      <div key={row.rating} className="grid grid-cols-[48px_1fr_48px] items-center gap-3">
+                        <span className="text-sm font-semibold text-slate-700">{row.rating} star</span>
+                        <div className="h-3 overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-emerald-600 transition-all"
+                            style={{ width: `${row.percentage}%` }}
+                          />
+                        </div>
+                        <span className="text-right text-sm font-medium text-slate-600">{row.count}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="mt-6 w-full rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {saving ? 'Saving...' : business ? 'Update Profile' : 'Create Profile'}
-          </button>
-        </form>
+                <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+                  <h2 className="text-xl font-bold text-slate-950">{business.name}</h2>
+                  <p className="mt-2 text-sm text-slate-600">{business.category}</p>
+                  <p className="mt-4 leading-7 text-slate-700">{business.description || 'No description added yet.'}</p>
+                  <div className="mt-5 space-y-2 text-sm text-slate-600">
+                    <p>
+                      <span className="font-semibold text-slate-800">Location:</span> {business.location}
+                    </p>
+                    <p>
+                      <span className="font-semibold text-slate-800">Phone:</span>{' '}
+                      {business.phoneNumber || business.contactInfo || 'Not added'}
+                    </p>
+                  </div>
+                  {business.items?.length > 0 && (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {business.items.map((item) => (
+                        <span key={item} className="rounded-md bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'reviews' && business && (
+            <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
+              <aside className="h-fit rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 className="text-lg font-bold text-slate-950">Review Filters</h2>
+                <div className="mt-4 grid gap-2">
+                  {['All', '5', '4', '3', '2', '1'].map((filter) => (
+                    <button
+                      key={filter}
+                      type="button"
+                      onClick={() => setReviewFilter(filter)}
+                      className={`rounded-md border px-3 py-2 text-left text-sm font-semibold ${
+                        reviewFilter === filter
+                          ? 'border-emerald-700 bg-emerald-50 text-emerald-700'
+                          : 'border-slate-200 text-slate-700 hover:border-emerald-500'
+                      }`}
+                    >
+                      {filter === 'All' ? 'All reviews' : `${filter} star reviews`}
+                    </button>
+                  ))}
+                </div>
+              </aside>
+
+              <section>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-xl font-bold text-slate-950">Customer Reviews</h2>
+                  <span className="text-sm text-slate-500">{filteredReviews.length} shown</span>
+                </div>
+
+                {reviewsLoading && <p className="mt-5 text-slate-600">Loading reviews...</p>}
+                {!reviewsLoading && filteredReviews.length === 0 && (
+                  <p className="mt-5 rounded-md bg-white p-4 text-slate-600">No reviews match this filter.</p>
+                )}
+                {!reviewsLoading && filteredReviews.length > 0 && (
+                  <div className="mt-5 space-y-4">
+                    {filteredReviews.map((review) => (
+                      <article key={review._id} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <h3 className="font-semibold text-slate-950">{review.userId?.name || 'Campus user'}</h3>
+                            <p className="text-sm text-slate-500">{formatDate(review.createdAt)}</p>
+                          </div>
+                          <StarRating rating={review.rating} />
+                        </div>
+                        <p className="mt-4 leading-7 text-slate-700">{review.reviewText}</p>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
+
+          {activeTab === 'edit' && (
+            <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+              <form onSubmit={handleSubmit} className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-slate-950">
+                  {business ? 'Edit Your Business Details' : 'Create Your Business Profile'}
+                </h2>
+
+                <div className="mt-6 grid gap-4 md:grid-cols-2">
+                  <label className="block">
+                    <span className="text-sm font-medium text-slate-700">Business Name</span>
+                    <input
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                      required
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-sm font-medium text-slate-700">Category</span>
+                    <select
+                      name="category"
+                      value={formData.category}
+                      onChange={handleChange}
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                    >
+                      <option value="Food">Food</option>
+                      <option value="Stationery">Stationery</option>
+                      <option value="PG Accommodation">PG Accommodation</option>
+                    </select>
+                  </label>
+
+                  <label className="block">
+                    <span className="text-sm font-medium text-slate-700">Location</span>
+                    <input
+                      name="location"
+                      value={formData.location}
+                      onChange={handleChange}
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                      required
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-sm font-medium text-slate-700">Phone Number</span>
+                    <input
+                      name="phoneNumber"
+                      value={formData.phoneNumber}
+                      onChange={handleChange}
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-sm font-medium text-slate-700">Opening Time</span>
+                    <input
+                      type="time"
+                      name="openingTime"
+                      value={formData.openingTime}
+                      onChange={handleChange}
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-sm font-medium text-slate-700">Closing Time</span>
+                    <input
+                      type="time"
+                      name="closingTime"
+                      value={formData.closingTime}
+                      onChange={handleChange}
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                    />
+                  </label>
+                </div>
+
+                <label className="mt-4 block">
+                  <span className="text-sm font-medium text-slate-700">Items</span>
+                  <input
+                    name="items"
+                    value={formData.items}
+                    onChange={handleChange}
+                    placeholder="Tea, Notebooks, Shared Room"
+                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                  />
+                </label>
+
+                <label className="mt-4 block">
+                  <span className="text-sm font-medium text-slate-700">Description</span>
+                  <textarea
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    rows="5"
+                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="mt-6 w-full rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {saving ? 'Saving...' : business ? 'Save Changes' : 'Create Profile'}
+                </button>
+              </form>
+
+              <aside className="h-fit rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-slate-950">Live Preview</h2>
+                <p className="mt-4 text-lg font-semibold text-slate-950">{formData.name || 'Business name'}</p>
+                <p className="mt-1 text-sm text-slate-600">{formData.category}</p>
+                <p className="mt-4 text-sm leading-6 text-slate-700">{formData.description || 'Business description will appear here.'}</p>
+                <div className="mt-5 space-y-2 text-sm text-slate-600">
+                  <p>{formData.location || 'Location not added'}</p>
+                  <p>{formData.phoneNumber || 'Phone number not added'}</p>
+                  <p>
+                    {formData.openingTime && formData.closingTime
+                      ? `${formData.openingTime} - ${formData.closingTime}`
+                      : 'Hours not added'}
+                  </p>
+                </div>
+                {listedItems.length > 0 && (
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {listedItems.map((item) => (
+                      <span key={item} className="rounded-md bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </aside>
+            </div>
+          )}
+        </>
       )}
     </section>
   );
