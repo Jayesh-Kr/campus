@@ -156,25 +156,30 @@ const OwnerDashboardPage = () => {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
+      <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-950">Owner Dashboard</h1>
+          <span className="rounded-md bg-teal-50 px-3 py-1 text-sm font-bold text-teal-700">
+            Business command center
+          </span>
+          <h1 className="mt-3 text-3xl font-extrabold text-slate-950">Owner Dashboard</h1>
           <p className="mt-2 text-slate-600">Manage your own business profile and review insights.</p>
         </div>
         {business && (
           <button
             type="button"
             onClick={() => setActiveTab('edit')}
-            className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+            className="rounded-md bg-coral-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-coral-700"
           >
             Edit Business Details
           </button>
         )}
       </div>
+      </div>
 
       {loading && <p className="mt-8 text-slate-600">Loading dashboard...</p>}
       {error && <p className="mt-8 rounded-md bg-red-50 p-4 text-sm text-red-700">{error}</p>}
-      {message && <p className="mt-8 rounded-md bg-emerald-50 p-4 text-sm text-emerald-700">{message}</p>}
+      {message && <p className="mt-8 rounded-md bg-teal-50 p-4 text-sm font-semibold text-teal-700">{message}</p>}
 
       {!loading && (
         <>
@@ -186,8 +191,8 @@ const OwnerDashboardPage = () => {
                 onClick={() => setActiveTab(tab)}
                 className={`rounded-md border px-4 py-2 text-sm font-semibold capitalize transition ${
                   activeTab === tab
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700'
+                    ? 'border-teal-600 bg-teal-600 text-white shadow-sm'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-amber-400 hover:text-amber-700'
                 }`}
               >
                 {tab}
@@ -198,36 +203,36 @@ const OwnerDashboardPage = () => {
           {activeTab === 'overview' && business && (
             <div className="mt-6 space-y-6">
               <div className="grid gap-4 md:grid-cols-4">
-                <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-lg border border-teal-100 bg-white p-5 shadow-sm">
                   <p className="text-sm font-medium text-slate-500">Average Rating</p>
                   <div className="mt-3 flex items-center gap-2">
-                    <span className="text-3xl font-bold text-slate-950">
+                    <span className="text-3xl font-extrabold text-teal-700">
                       {Number(business.averageRating || 0).toFixed(1)}
                     </span>
                     <StarRating rating={business.averageRating} />
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-lg border border-sky-100 bg-white p-5 shadow-sm">
                   <p className="text-sm font-medium text-slate-500">Total Reviews</p>
-                  <p className="mt-3 text-3xl font-bold text-slate-950">{reviews.length}</p>
+                  <p className="mt-3 text-3xl font-extrabold text-sky-700">{reviews.length}</p>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-lg border border-coral-100 bg-white p-5 shadow-sm">
                   <p className="text-sm font-medium text-slate-500">Shop Status</p>
-                  <p className={`mt-3 text-3xl font-bold ${status?.isOpen ? 'text-emerald-700' : 'text-rose-700'}`}>
+                  <p className={`mt-3 text-3xl font-extrabold ${status?.isOpen ? 'text-teal-700' : 'text-rose-700'}`}>
                     {status?.label}
                   </p>
                   <p className="mt-1 text-sm text-slate-500">{status?.hoursText}</p>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-lg border border-amber-100 bg-white p-5 shadow-sm">
                   <p className="text-sm font-medium text-slate-500">Latest Review</p>
-                  <p className="mt-3 text-lg font-bold text-slate-950">{latestReviewDate}</p>
+                  <p className="mt-3 text-lg font-extrabold text-amber-700">{latestReviewDate}</p>
                 </div>
               </div>
 
               <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
                 <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-xl font-bold text-slate-950">Rating Breakdown</h2>
+                    <h2 className="text-xl font-extrabold text-slate-950">Rating Breakdown</h2>
                     {reviewsLoading && <span className="text-sm text-slate-500">Refreshing...</span>}
                   </div>
                   <div className="mt-6 space-y-4">
@@ -236,7 +241,7 @@ const OwnerDashboardPage = () => {
                         <span className="text-sm font-semibold text-slate-700">{row.rating} star</span>
                         <div className="h-3 overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-emerald-600 transition-all"
+                            className="h-full rounded-full bg-teal-600 transition-all"
                             style={{ width: `${row.percentage}%` }}
                           />
                         </div>
@@ -247,7 +252,7 @@ const OwnerDashboardPage = () => {
                 </section>
 
                 <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                  <h2 className="text-xl font-bold text-slate-950">{business.name}</h2>
+                  <h2 className="text-xl font-extrabold text-slate-950">{business.name}</h2>
                   <p className="mt-2 text-sm text-slate-600">{business.category}</p>
                   <p className="mt-4 leading-7 text-slate-700">{business.description || 'No description added yet.'}</p>
                   <div className="mt-5 space-y-2 text-sm text-slate-600">
@@ -276,7 +281,7 @@ const OwnerDashboardPage = () => {
           {activeTab === 'reviews' && business && (
             <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
               <aside className="h-fit rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 className="text-lg font-bold text-slate-950">Review Filters</h2>
+                <h2 className="text-lg font-extrabold text-slate-950">Review Filters</h2>
                 <div className="mt-4 grid gap-2">
                   {['All', '5', '4', '3', '2', '1'].map((filter) => (
                     <button
@@ -285,8 +290,8 @@ const OwnerDashboardPage = () => {
                       onClick={() => setReviewFilter(filter)}
                       className={`rounded-md border px-3 py-2 text-left text-sm font-semibold ${
                         reviewFilter === filter
-                          ? 'border-emerald-700 bg-emerald-50 text-emerald-700'
-                          : 'border-slate-200 text-slate-700 hover:border-emerald-500'
+                          ? 'border-teal-600 bg-teal-50 text-teal-700'
+                          : 'border-slate-200 text-slate-700 hover:border-amber-400 hover:text-amber-700'
                       }`}
                     >
                       {filter === 'All' ? 'All reviews' : `${filter} star reviews`}
@@ -297,7 +302,7 @@ const OwnerDashboardPage = () => {
 
               <section>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-xl font-bold text-slate-950">Customer Reviews</h2>
+                  <h2 className="text-xl font-extrabold text-slate-950">Customer Reviews</h2>
                   <span className="text-sm text-slate-500">{filteredReviews.length} shown</span>
                 </div>
 
@@ -328,7 +333,7 @@ const OwnerDashboardPage = () => {
           {activeTab === 'edit' && (
             <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
               <form onSubmit={handleSubmit} className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-xl font-bold text-slate-950">
+                <h2 className="text-xl font-extrabold text-slate-950">
                   {business ? 'Edit Your Business Details' : 'Create Your Business Profile'}
                 </h2>
 
@@ -339,7 +344,7 @@ const OwnerDashboardPage = () => {
                       name="name"
                       value={formData.name}
                       onChange={handleChange}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                       required
                     />
                   </label>
@@ -350,7 +355,7 @@ const OwnerDashboardPage = () => {
                       name="category"
                       value={formData.category}
                       onChange={handleChange}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                     >
                       <option value="Food">Food</option>
                       <option value="Stationery">Stationery</option>
@@ -364,7 +369,7 @@ const OwnerDashboardPage = () => {
                       name="location"
                       value={formData.location}
                       onChange={handleChange}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                       required
                     />
                   </label>
@@ -375,7 +380,7 @@ const OwnerDashboardPage = () => {
                       name="phoneNumber"
                       value={formData.phoneNumber}
                       onChange={handleChange}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                     />
                   </label>
 
@@ -386,7 +391,7 @@ const OwnerDashboardPage = () => {
                       name="openingTime"
                       value={formData.openingTime}
                       onChange={handleChange}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                     />
                   </label>
 
@@ -397,7 +402,7 @@ const OwnerDashboardPage = () => {
                       name="closingTime"
                       value={formData.closingTime}
                       onChange={handleChange}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                     />
                   </label>
                 </div>
@@ -409,7 +414,7 @@ const OwnerDashboardPage = () => {
                     value={formData.items}
                     onChange={handleChange}
                     placeholder="Tea, Notebooks, Shared Room"
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                    className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                   />
                 </label>
 
@@ -420,21 +425,21 @@ const OwnerDashboardPage = () => {
                     value={formData.description}
                     onChange={handleChange}
                     rows="5"
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                    className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                   />
                 </label>
 
                 <button
                   type="submit"
                   disabled={saving}
-                  className="mt-6 w-full rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="mt-6 w-full rounded-md bg-teal-600 px-4 py-2 font-bold text-white shadow-sm hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {saving ? 'Saving...' : business ? 'Save Changes' : 'Create Profile'}
                 </button>
               </form>
 
               <aside className="h-fit rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-xl font-bold text-slate-950">Live Preview</h2>
+                <h2 className="text-xl font-extrabold text-slate-950">Live Preview</h2>
                 <p className="mt-4 text-lg font-semibold text-slate-950">{formData.name || 'Business name'}</p>
                 <p className="mt-1 text-sm text-slate-600">{formData.category}</p>
                 <p className="mt-4 text-sm leading-6 text-slate-700">{formData.description || 'Business description will appear here.'}</p>

@@ -34,9 +34,15 @@ const LoginPage = () => {
   };
 
   return (
-    <section className="mx-auto max-w-md px-4 py-12">
+    <section className="mx-auto grid max-w-5xl gap-6 px-4 py-12 md:grid-cols-[1fr_420px] md:items-center">
+      <div className="hidden rounded-lg border border-slate-200 bg-slate-950 p-8 text-white shadow-glow md:block">
+        <p className="text-sm font-bold text-amber-300">Welcome back</p>
+        <h1 className="mt-4 text-4xl font-extrabold">Find the best campus spots faster.</h1>
+        <p className="mt-5 leading-7 text-slate-300">Your saved session unlocks listings, ratings, owner dashboards, and fresh reviews from the campus crowd.</p>
+      </div>
+
       <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-950">Login</h1>
+        <h1 className="text-2xl font-extrabold text-slate-950">Login</h1>
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <label className="block">
             <span className="text-sm font-medium text-slate-700">Email</span>
@@ -45,7 +51,7 @@ const LoginPage = () => {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+              className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
               required
             />
           </label>
@@ -57,7 +63,7 @@ const LoginPage = () => {
               name="password"
               value={formData.password}
               onChange={handleChange}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+              className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
               required
             />
           </label>
@@ -67,7 +73,7 @@ const LoginPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+            className="w-full rounded-md bg-teal-600 px-4 py-2 font-bold text-white shadow-sm hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {loading ? 'Logging in...' : 'Login'}
           </button>
@@ -75,7 +81,7 @@ const LoginPage = () => {
 
         <p className="mt-5 text-sm text-slate-600">
           Need an account?{' '}
-          <Link to="/register" className="font-semibold text-emerald-700">
+          <Link to="/register" className="font-bold text-coral-700">
             Register
           </Link>
         </p>

@@ -9,13 +9,15 @@ const ReviewCard = ({ review }) => {
   });
 
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-5">
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h4 className="font-semibold text-slate-950">{reviewerName}</h4>
+          <h4 className="font-bold text-slate-950">{reviewerName}</h4>
           <p className="text-sm text-slate-500">{date}</p>
         </div>
-        <StarRating rating={review.rating} />
+        <div className="rounded-md bg-amber-50 px-3 py-2">
+          <StarRating rating={review.rating} />
+        </div>
       </div>
       <p className="mt-4 leading-7 text-slate-700">{review.reviewText}</p>
     </article>

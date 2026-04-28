@@ -36,12 +36,17 @@ const TopRatedPage = () => {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
+      <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-950">Top Rated</h1>
+          <span className="rounded-md bg-coral-50 px-3 py-1 text-sm font-bold text-coral-700">
+            Student approved
+          </span>
+          <h1 className="mt-3 text-3xl font-extrabold text-slate-950">Top Rated</h1>
           <p className="mt-2 text-slate-600">Ranked campus spots by average rating.</p>
         </div>
         <CategoryFilter selectedCategory={selectedCategory} onChange={setSelectedCategory} />
+      </div>
       </div>
 
       {loading && <p className="mt-8 text-slate-600">Loading rankings...</p>}
@@ -51,20 +56,21 @@ const TopRatedPage = () => {
       )}
       {!loading && !error && filteredBusinesses.length > 0 && (
         <div className="mt-8 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+          <div className="h-1.5 bg-coral-500" />
           {filteredBusinesses.map((business, index) => {
             const status = getBusinessStatus(business);
 
             return (
               <div
                 key={business._id}
-                className="grid gap-4 border-b border-slate-100 p-5 last:border-b-0 md:grid-cols-[70px_1fr_170px_150px_120px]"
+                className="grid gap-4 border-b border-slate-100 p-5 transition last:border-b-0 hover:bg-slate-50 md:grid-cols-[70px_1fr_170px_150px_120px]"
               >
-                <div className="text-2xl font-bold text-emerald-700">#{index + 1}</div>
+                <div className="text-2xl font-extrabold text-coral-600">#{index + 1}</div>
                 <div>
-                  <Link to={`/businesses/${business._id}`} className="text-lg font-semibold text-slate-950 hover:text-emerald-700">
+                  <Link to={`/businesses/${business._id}`} className="text-lg font-bold text-slate-950 hover:text-teal-700">
                     {business.name}
                   </Link>
-                  <p className="mt-1 text-sm text-slate-600">{business.category}</p>
+                  <p className="mt-1 text-sm font-medium text-slate-600">{business.category}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <StarRating rating={business.averageRating} />
@@ -75,13 +81,13 @@ const TopRatedPage = () => {
                     status.isOpen === null
                       ? 'bg-slate-100 text-slate-600'
                       : status.isOpen
-                        ? 'bg-emerald-50 text-emerald-700'
+                        ? 'bg-teal-50 text-teal-700'
                         : 'bg-rose-50 text-rose-700'
                   }`}
                 >
                   {status.label}
                 </span>
-                <Link to={`/businesses/${business._id}`} className="text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+                <Link to={`/businesses/${business._id}`} className="text-sm font-bold text-teal-700 hover:text-coral-700">
                   View Details
                 </Link>
               </div>

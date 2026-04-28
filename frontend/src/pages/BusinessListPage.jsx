@@ -44,12 +44,17 @@ const BusinessListPage = () => {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
+      <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-950">Business Listings</h1>
+          <span className="rounded-md bg-sky-100 px-3 py-1 text-sm font-bold text-sky-700">
+            Browse campus favorites
+          </span>
+          <h1 className="mt-3 text-3xl font-extrabold text-slate-950">Business Listings</h1>
           <p className="mt-2 text-slate-600">Browse campus-area spots by category.</p>
         </div>
         <CategoryFilter selectedCategory={selectedCategory} onChange={handleCategoryChange} />
+      </div>
       </div>
 
       {loading && <p className="mt-8 text-slate-600">Loading businesses...</p>}

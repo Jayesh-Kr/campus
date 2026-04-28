@@ -10,14 +10,16 @@ const BusinessCard = ({ business }) => {
   return (
     <Link
       to={`/businesses/${business._id}`}
-      className="block rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-500 hover:shadow-md"
+      className="group block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-glow"
     >
+      <div className="h-1.5 bg-teal-600" />
+      <div className="p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-slate-950">{business.name}</h3>
+          <h3 className="text-lg font-bold text-slate-950 group-hover:text-teal-700">{business.name}</h3>
           <p className="mt-1 text-sm text-slate-600">{business.location}</p>
         </div>
-        <span className="shrink-0 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+        <span className="shrink-0 rounded-md bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">
           {business.category}
         </span>
       </div>
@@ -33,7 +35,7 @@ const BusinessCard = ({ business }) => {
             status.isOpen === null
               ? 'bg-slate-100 text-slate-600'
               : status.isOpen
-                ? 'bg-emerald-50 text-emerald-700'
+                ? 'bg-teal-50 text-teal-700'
                 : 'bg-rose-50 text-rose-700'
           }`}
         >
@@ -43,6 +45,7 @@ const BusinessCard = ({ business }) => {
       </div>
 
       <p className="mt-4 text-sm leading-6 text-slate-700">{shortDescription}</p>
+      </div>
     </Link>
   );
 };

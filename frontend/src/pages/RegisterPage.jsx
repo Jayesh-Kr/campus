@@ -36,9 +36,15 @@ const RegisterPage = () => {
   };
 
   return (
-    <section className="mx-auto max-w-md px-4 py-12">
+    <section className="mx-auto grid max-w-5xl gap-6 px-4 py-12 md:grid-cols-[1fr_420px] md:items-center">
+      <div className="hidden rounded-lg border border-slate-200 bg-white p-8 shadow-glow md:block">
+        <p className="text-sm font-bold text-teal-700">Student or owner</p>
+        <h1 className="mt-4 text-4xl font-extrabold text-slate-950">Join the campus local network.</h1>
+        <p className="mt-5 leading-7 text-slate-600">Students review nearby places. Owners create profiles, update details, and track feedback from one dashboard.</p>
+      </div>
+
       <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-950">Create Account</h1>
+        <h1 className="text-2xl font-extrabold text-slate-950">Create Account</h1>
         <p className="mt-2 text-sm text-slate-600">Use the role field to register as a student or business owner.</p>
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <label className="block">
@@ -47,7 +53,7 @@ const RegisterPage = () => {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+              className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
               required
             />
           </label>
@@ -59,7 +65,7 @@ const RegisterPage = () => {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+              className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
               required
             />
           </label>
@@ -71,7 +77,7 @@ const RegisterPage = () => {
               name="password"
               value={formData.password}
               onChange={handleChange}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+              className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
               required
             />
           </label>
@@ -82,7 +88,7 @@ const RegisterPage = () => {
               name="role"
               value={formData.role}
               onChange={handleChange}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+              className="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
             >
               <option value="student">Student</option>
               <option value="owner">Owner</option>
@@ -94,7 +100,7 @@ const RegisterPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+            className="w-full rounded-md bg-teal-600 px-4 py-2 font-bold text-white shadow-sm hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {loading ? 'Creating account...' : 'Register'}
           </button>
@@ -102,7 +108,7 @@ const RegisterPage = () => {
 
         <p className="mt-5 text-sm text-slate-600">
           Already registered?{' '}
-          <Link to="/login" className="font-semibold text-emerald-700">
+          <Link to="/login" className="font-bold text-coral-700">
             Login
           </Link>
         </p>
